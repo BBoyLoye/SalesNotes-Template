@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Deal Board Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .masonry-container { column-count: 1; column-gap: 0.75rem; }
+        @media (min-width: 768px) { .masonry-container { column-count: 2; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 0.75rem; }
+        
+        .cat-intel { border-color: #3b82f6; color: #3b82f6; } 
+        .cat-trial { border-color: #f59e0b; color: #f59e0b; }      
+        .cat-demo { border-color: #10b981; color: #10b981; }       
+        .cat-people { border-color: #8b5cf6; color: #8b5cf6; }     
+        .cat-close { border-color: #ef4444; color: #ef4444; }      
+        .cat-todo { border-color: #64748b; color: #64748b; }       
+        .cat-recordings { border-color: #06b6d4; color: #06b6d4; } 
+        .cat-outcome { border-color: #14b8a6; color: #14b8a6; }
+        .cat-agenda { border-color: #f97316; color: #f97316; } 
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 text-gray-900">
+    <div id="serverStatus" class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-gray-400 transition-colors duration-300" title="Notes server status"></div>
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Sales Deal Board</h1>
+        </div>
+
+        <div id="mainForm" class="bg-white p-4 rounded-lg shadow-sm mb-6 border-t-4 border-blue-600">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase">Opportunity</label>
+                    <input type="text" id="oppInput" list="oppSuggestions" placeholder="Client name..." class="mt-1 block w-full border rounded p-1.5 text-sm outline-none">
+                    <datalist id="oppSuggestions"></datalist>
+                </div>
+                <div>
+                    <span class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Category</span>
+                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+                        <label><input type="radio" name="cat" value="Intel" checked onchange="toggleFormFields()"> Intel</label>
+                        <label><input type="radio" name="cat" value="Trial Logistics" onchange="toggleFormFields()"> Trial</label>
+                        <label><input type="radio" name="cat" value="Demo" onchange="toggleFormFields()"> Demo</label>
+                        <label><input type="radio" name="cat" value="People" onchange="toggleFormFields()"> People</label>
+                        <label><input type="radio" name="cat" value="Close Plan" onchange="toggleFormFields()"> Close</label>
+                        <label><input type="radio" name="cat" value="To do" onchange="toggleFormFields()"> To do</label>
+                        <label><input type="radio" name="cat" value="Recordings" onchange="toggleFormFields()"> Recordings</label>
+                        <label><input type="radio" name="cat" value="Outcome" onchange="toggleFormFields()"> Outcome</label>
+                        <label><input type="radio" name="cat" value="Agenda" onchange="toggleFormFields()"> Agenda</label>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-2" id="infoContainer">
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase italic">Information (Ctrl+Enter to save)</label>
+                    <textarea id="infoInput" rows="3" class="shortcut-input mt-1 block w-full border rounded p-1.5 text-sm outline-none"></textarea>
+                </div>
+
+                <div class="md:col-span-2 hidden grid grid-cols-1 md:grid-cols-2 gap-4" id="recContainer">
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase">Display Text (Ctrl+Enter to save)</label>
+                        <input type="text" id="recTitle" class="shortcut-input mt-1 block w-full border rounded p-1.5 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase">URL Link</label>
+                        <input type="url" id="recUrl" placeholder="https://..." class="shortcut-input mt-1 block w-full border rounded p-1.5 text-sm outline-none">
+                    </div>
+                </div>
+            </div>
+            <button onclick="saveNewNote(false)" class="mt-3 w-full bg-blue-600 text-white font-bold py-1.5 rounded text-sm hover:bg-blue-700 transition">Add Note</button>
+        </div>
+
+        <div class="bg-gray-200 p-3 rounded-lg mb-6 flex flex-col gap-4">
+            <div class="flex flex-col md:flex-row gap-4 items-center w-full">
+                <input type="text" id="filterOpp" oninput="renderNotes()" placeholder="Search Opps..." class="w-full md:w-1/4 p-1.5 text-sm border rounded outline-none">
+                
+                <div class="flex-1 flex flex-wrap gap-2 bg-white p-2 rounded border border-gray-300">
+                    <div class="w-full flex justify-between items-center mb-1 border-b pb-1 border-gray-100">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Filter Categories</span>
+                        <div class="flex gap-3">
+                            <button onclick="toggleAllFilters(true)" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 uppercase">Select All</button>
+                            <button onclick="toggleAllFilters(false)" class="text-[10px] font-bold text-red-400 hover:text-red-600 uppercase">Clear All</button>
+                        </div>
+                    </div>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Intel" checked onchange="renderNotes()"> <span class="ml-1">Intel</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Trial Logistics" checked onchange="renderNotes()"> <span class="ml-1">Trial</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Demo" checked onchange="renderNotes()"> <span class="ml-1">Demo</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="People" checked onchange="renderNotes()"> <span class="ml-1">People</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Close Plan" checked onchange="renderNotes()"> <span class="ml-1">Close</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="To do" checked onchange="renderNotes()"> <span class="ml-1">To do</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Recordings" checked onchange="renderNotes()"> <span class="ml-1">Recordings</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Outcome" checked onchange="renderNotes()"> <span class="ml-1">Outcome</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Agenda" checked onchange="renderNotes()"> <span class="ml-1">Agenda</span></label>
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-4 px-2">
+                <button onclick="setGlobalCollapse(false)" class="text-[11px] font-bold text-gray-600 hover:text-blue-600 flex items-center gap-1">
+                    <span>📂</span> Expand All Deals
+                </button>
+                <button onclick="setGlobalCollapse(true)" class="text-[11px] font-bold text-gray-600 hover:text-blue-600 flex items-center gap-1">
+                    <span>📁</span> Collapse All Deals
+                </button>
+            </div>
+        </div>
+
+        <div id="notesList" class="space-y-6 pb-20"></div>
+    </div>
+
+    <script>
+        // 1. App State - Declared once
+        let notes = [];
+        let collapsedOpps = JSON.parse(localStorage.getItem('collapsedOpps')) || [];
+        let inactiveOpps = JSON.parse(localStorage.getItem('inactiveOpps')) || [];
+        let editingId = null;
+
+        function toggleOppActive(opp, event) {
+            event.stopPropagation();
+            const idx = inactiveOpps.indexOf(opp);
+            if (idx >= 0) {
+                inactiveOpps.splice(idx, 1);
+            } else {
+                inactiveOpps.push(opp);
+            }
+            localStorage.setItem('inactiveOpps', JSON.stringify(inactiveOpps));
+            renderNotes();
+        }
+    
+    
+        // 2. Server Communication
+        const NOTES_API = 'http://localhost:3000/api/notes';
+
+        async function checkServerStatus() {
+            const el = document.getElementById('serverStatus');
+            try {
+                const response = await fetch(NOTES_API);
+                if (response.ok) {
+                    el.style.backgroundColor = '#22c55e';
+                    el.title = 'Notes server (server.js) is running';
+                } else {
+                    el.style.backgroundColor = '#ef4444';
+                    el.title = 'Notes server returned an error';
+                }
+            } catch (err) {
+                el.style.backgroundColor = '#ef4444';
+                el.title = 'Notes server (server.js) is not running';
+            }
+        }
+
+        async function loadNotesFromServer() {
+            try {
+                const response = await fetch(NOTES_API);
+                notes = await response.json();
+                renderNotes();
+            } catch (err) {
+                console.error("Server not found. Did you run 'node server.js'?", err);
+                // Fallback to empty if server is down
+                notes = [];
+                renderNotes();
+            }
+            checkServerStatus();
+        }
+    
+        async function syncWithServer() {
+            try {
+                await fetch(NOTES_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(notes)
+                });
+            } catch (err) {
+                console.error("Auto-save failed:", err);
+            }
+        }
+    
+        // 3. Form Logic & Keyboard Shortcuts
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                const activeEl = document.activeElement;
+                if (activeEl && activeEl.classList.contains('shortcut-input')) {
+                    saveNewNote(true);
+                }
+            }
+        });
+    
+        function toggleFormFields() {
+            const cat = document.querySelector('input[name="cat"]:checked').value;
+            document.getElementById('infoContainer').classList.toggle('hidden', cat === 'Recordings');
+            document.getElementById('recContainer').classList.toggle('hidden', cat !== 'Recordings');
+        }
+    
+        // 4. Core Actions (All now trigger syncWithServer)
+        async function saveNewNote(isFastMode = false) {
+            const opp = document.getElementById('oppInput').value;
+            const cat = document.querySelector('input[name="cat"]:checked').value;
+            let info = document.getElementById('infoInput').value;
+            let url = "";
+    
+            if (cat === 'Recordings') {
+                info = document.getElementById('recTitle').value;
+                url = document.getElementById('recUrl').value;
+            }
+    
+            if (!opp || !info) return;
+    
+            const note = { 
+                id: Date.now(), 
+                opportunity: opp, 
+                category: cat, 
+                information: info, 
+                url: url, 
+                date: new Date().toLocaleString(), 
+                completed: false, 
+                pinned: false 
+            };
+    
+            notes.unshift(note);
+            await syncWithServer();
+            
+            document.getElementById('infoInput').value = '';
+            document.getElementById('recTitle').value = '';
+            document.getElementById('recUrl').value = '';
+            if (!isFastMode) document.getElementById('oppInput').value = '';
+            renderNotes();
+        }
+    
+        async function togglePin(id, event) {
+            event.stopPropagation();
+            const idx = notes.findIndex(n => n.id === id);
+            notes[idx].pinned = !notes[idx].pinned;
+            await syncWithServer();
+            renderNotes();
+        }
+    
+        async function toggleComplete(id, event) {
+            event.stopPropagation();
+            const idx = notes.findIndex(n => n.id === id);
+            notes[idx].completed = event.target.checked;
+            await syncWithServer();
+            renderNotes();
+        }
+    
+        async function deleteNote(id, event) {
+            event.stopPropagation();
+            if (confirm("Delete this note?")) {
+                notes = notes.filter(n => n.id !== id);
+                await syncWithServer();
+                renderNotes();
+            }
+        }
+    
+        // 5. Editing & Rendering
+        function startInlineEdit(id, event) {
+            event.stopPropagation();
+            editingId = id;
+            renderNotes();
+        }
+    
+        async function saveInlineEdit(id, event) {
+            event.stopPropagation();
+            const card = document.querySelector(`[data-card-id="${id}"]`);
+            const idx = notes.findIndex(n => n.id === id);
+            
+            notes[idx].opportunity = card.querySelector('.edit-opp').value;
+            notes[idx].category = card.querySelector('.edit-cat').value;
+            notes[idx].information = card.querySelector('.edit-info').value;
+            if(notes[idx].category === 'Recordings') {
+                notes[idx].url = card.querySelector('.edit-url').value;
+            }
+            notes[idx].date = new Date().toLocaleString();
+    
+            await syncWithServer();
+            editingId = null;
+            renderNotes();
+        }
+    
+        function toggleOppCollapse(opp) {
+            if (collapsedOpps.includes(opp)) {
+                collapsedOpps = collapsedOpps.filter(o => o !== opp);
+            } else {
+                collapsedOpps.push(opp);
+            }
+            localStorage.setItem('collapsedOpps', JSON.stringify(collapsedOpps));
+            renderNotes();
+        }
+    
+        function setGlobalCollapse(shouldCollapse) {
+            if (shouldCollapse) {
+                collapsedOpps = [...new Set(notes.map(n => n.opportunity))];
+            } else {
+                collapsedOpps = [];
+            }
+            localStorage.setItem('collapsedOpps', JSON.stringify(collapsedOpps));
+            renderNotes();
+        }
+    
+        function renderNotes() {
+            const filterOpp = document.getElementById('filterOpp').value.toLowerCase();
+            const list = document.getElementById('notesList');
+            const selectedCats = Array.from(document.querySelectorAll('.cat-filter:checked')).map(cb => cb.value);
+            
+            let filtered = notes.filter(n => {
+                const matchesOpp = n.opportunity.toLowerCase().includes(filterOpp);
+                // Treat "Discovery" and "Tech" as "Intel" for backward compatibility
+                let effectiveCat = n.category;
+                if (n.category === 'Discovery' || n.category === 'Tech') {
+                    effectiveCat = 'Intel';
+                }
+                const matchesCat = selectedCats.includes(effectiveCat);
+                return matchesOpp && matchesCat;
+            });
+    
+            const grouped = filtered.reduce((acc, note) => {
+                if (!acc[note.opportunity]) acc[note.opportunity] = [];
+                acc[note.opportunity].push(note);
+                return acc;
+            }, {});
+    
+            const allOppNames = Object.keys(grouped).sort();
+            const activeOppNames = allOppNames.filter(o => !inactiveOpps.includes(o));
+            const inactiveOppNames = allOppNames.filter(o => inactiveOpps.includes(o));
+            const catClasses = {
+                'Intel': 'cat-intel', 'Discovery': 'cat-intel', 'Tech': 'cat-intel', 'Trial Logistics': 'cat-trial', 'Demo': 'cat-demo', 
+                'People': 'cat-people', 'Close Plan': 'cat-close', 'To do': 'cat-todo', 
+                'Recordings': 'cat-recordings', 'Outcome': 'cat-outcome', 'Agenda': 'cat-agenda'
+            };
+
+            function renderOppBlock(opp) {
+                const oppNotes = grouped[opp];
+                const isCollapsed = collapsedOpps.includes(opp);
+                const isInactive = inactiveOpps.includes(opp);
+                oppNotes.sort((a, b) => (a.pinned === b.pinned) ? b.id - a.id : (a.pinned ? -1 : 1));
+                const oppAttr = opp.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+                return `
+                    <div class="opp-block bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm" data-opp="${oppAttr}">
+                        <div onclick="toggleOppCollapse(this.closest('.opp-block').dataset.opp)" class="bg-white p-3 border-b flex justify-between items-center cursor-pointer hover:bg-gray-50">
+                            <h2 class="font-bold text-gray-700 flex items-center gap-2 text-sm">
+                                <span class="transform transition-transform ${isCollapsed ? '' : 'rotate-90'}">▶</span>
+                                ${opp} 
+                                <span class="bg-gray-100 text-gray-500 text-[10px] px-2 py-0.5 rounded-full font-normal">${oppNotes.length} notes</span>
+                            </h2>
+                            <button type="button" onclick="toggleOppActive(this.closest('.opp-block').dataset.opp, event)" class="text-[10px] px-2 py-1 rounded border ${isInactive ? 'bg-green-100 border-green-400 text-green-800' : 'bg-gray-100 border-gray-300 text-gray-600 hover:bg-gray-200'}">${isInactive ? 'Mark active' : 'Mark inactive'}</button>
+                        </div>
+                        <div class="${isCollapsed ? 'hidden' : 'p-3'} masonry-container">
+                            ${oppNotes.map(n => {
+                                const isEditing = editingId === n.id;
+                                const cCls = catClasses[n.category] || 'border-gray-400';
+                                const bg = n.completed ? 'bg-green-50' : (n.pinned ? 'bg-yellow-50/50' : 'bg-white');
+                                const textStyle = n.completed ? 'line-through text-gray-400 opacity-60' : '';
+                                
+                                if (isEditing) {
+                                    return `
+                                        <div data-card-id="${n.id}" class="masonry-item bg-yellow-50 p-3 rounded border-l-4 border-yellow-500 shadow-lg">
+                                            <input type="text" class="edit-opp w-full border mb-2 p-1 text-sm font-bold" value="${n.opportunity}">
+                                            <select class="edit-cat w-full border mb-2 p-1 text-xs">
+                                                ${Object.keys(catClasses).map(k => `<option ${n.category===k?'selected':''}>${k}</option>`).join('')}
+                                            </select>
+                                            <textarea class="edit-info w-full border p-1 text-sm" rows="6">${n.information}</textarea>
+                                            ${n.category === 'Recordings' ? `<input type="text" class="edit-url w-full border mt-2 p-1 text-xs" value="${n.url}">` : ''}
+                                            <div class="flex justify-end gap-2 mt-2">
+                                                <button onclick="editingId=null;renderNotes()" class="text-xs">Cancel</button>
+                                                <button onclick="saveInlineEdit(${n.id}, event)" class="bg-yellow-600 text-white px-3 py-1 rounded text-xs">Save</button>
+                                            </div>
+                                        </div>`;
+                                } else {
+                                    return `
+                                        <div onclick="startInlineEdit(${n.id}, event)" class="masonry-item group cursor-pointer ${bg} border-l-4 ${cCls} p-3 rounded shadow-sm hover:shadow-md transition-all">
+                                            <div class="flex justify-between items-start">
+                                                <div class="flex items-center gap-2">
+                                                    <input type="checkbox" ${n.completed?'checked':''} onclick="toggleComplete(${n.id}, event)" class="h-3 w-3 cursor-pointer">
+                                                    <button onclick="togglePin(${n.id}, event)" class="${n.pinned?'':'opacity-20 group-hover:opacity-100'}">📌</button>
+                                                </div>
+                                                <span class="text-[8px] font-mono text-gray-400">${n.date}</span>
+                                            </div>
+                                            <div class="text-[9px] uppercase font-bold mt-1 mb-1 ml-5 ${cCls.replace('border-', 'text-')}">${(n.category === 'Discovery' || n.category === 'Tech') ? 'Intel' : n.category}</div>
+                                            <div class="ml-5 text-xs leading-snug ${textStyle}">
+                                                ${n.category === 'Recordings' ? `<a href="${n.url}" target="_blank" class="text-blue-500 hover:underline" onclick="event.stopPropagation()">🔗 ${n.information}</a>` : n.information}
+                                            </div>
+                                            <div class="flex justify-end mt-2 opacity-0 group-hover:opacity-100">
+                                                <button onclick="deleteNote(${n.id}, event)" class="text-[9px] text-red-300 hover:text-red-500">Delete</button>
+                                            </div>
+                                        </div>`;
+                                }
+                            }).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            const activeSection = activeOppNames.length ? `
+                <div class="mb-4">
+                    <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Active</h2>
+                    <div class="space-y-6">${activeOppNames.map(renderOppBlock).join('')}</div>
+                </div>` : '';
+            const inactiveSection = inactiveOppNames.length ? `
+                <div class="mb-4">
+                    <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Inactive</h2>
+                    <div class="space-y-6">${inactiveOppNames.map(renderOppBlock).join('')}</div>
+                </div>` : '';
+
+            list.innerHTML = activeSection + inactiveSection;
+            updateTypeAhead();
+        }
+    
+        function toggleAllFilters(state) {
+            document.querySelectorAll('.cat-filter').forEach(cb => cb.checked = state);
+            renderNotes();
+        }
+    
+        function resetFilters() {
+            document.querySelectorAll('.cat-filter').forEach(cb => cb.checked = true);
+            document.getElementById('filterOpp').value = '';
+            renderNotes();
+        }
+    
+        function updateTypeAhead() {
+            const datalist = document.getElementById('oppSuggestions');
+            const uniqueOpps = [...new Set(notes.map(n => n.opportunity))].filter(opp => !inactiveOpps.includes(opp));
+            datalist.innerHTML = uniqueOpps.map(opp => `<option value="${opp.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`).join('');
+        }
+    
+        // INITIAL LOAD
+        checkServerStatus();
+        loadNotesFromServer();
+        setInterval(checkServerStatus, 10000);
+    </script>
+</body>
+</html>
