@@ -1,5 +1,85 @@
 [
   {
+    "id": 1771874185690,
+    "opportunity": "National On Demand",
+    "category": "Trial Logistics",
+    "information": "We're going to have an enablement/demo meeting the week of 3/2 when Kent is at P-club. Just Salvador and myself.",
+    "url": "",
+    "date": "2/23/2026, 1:16:25 PM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771874144495,
+    "opportunity": "National On Demand",
+    "category": "Agenda",
+    "information": "Onsite+TKO 2/24\n* Try and get Rebecca or another Selma ops person interested in testing cams\n* Broach the PTO conversation again\n* Map the buying process",
+    "url": "",
+    "date": "2/23/2026, 1:28:48 PM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771873278514,
+    "opportunity": "Nations Roof",
+    "category": "Intel",
+    "information": "Vehicle Tracking: Samsara\nDashcams: Samsara\nFleet Card: Comdata",
+    "url": "",
+    "date": "2/23/2026, 1:01:18 PM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771866844385,
+    "opportunity": "Nations Roof",
+    "category": "Trial Logistics",
+    "information": "They only trialed 1 Samsara unit, which Mickey says in hindsight was a poor idea, and for that reason we would push them to trial like 10-20 units if we got to that point.",
+    "url": "",
+    "date": "2/23/2026, 11:14:04 AM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771866765758,
+    "opportunity": "Nations Roof",
+    "category": "Intel",
+    "information": "Why didn't Samsara buy out all the Lytx units?",
+    "url": "",
+    "date": "2/23/2026, 11:12:45 AM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771866676573,
+    "opportunity": "Nations Roof",
+    "category": "People",
+    "information": "Mickey Little, Fleet Manager",
+    "url": "",
+    "date": "2/23/2026, 11:11:16 AM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771866618459,
+    "opportunity": "Nations Roof",
+    "category": "People",
+    "information": "Troy Bryce, CFO",
+    "url": "",
+    "date": "2/23/2026, 11:10:18 AM",
+    "completed": false,
+    "pinned": false
+  },
+  {
+    "id": 1771866605946,
+    "opportunity": "Nations Roof",
+    "category": "People",
+    "information": "Robert (Robby) Speights, CEO",
+    "url": "",
+    "date": "2/23/2026, 11:10:05 AM",
+    "completed": false,
+    "pinned": false
+  },
+  {
     "id": 1771537064555,
     "opportunity": "Graham Healthcare Group",
     "category": "Recordings",
@@ -16,16 +96,6 @@
     "information": "Shawn is a great guy. He likes Kyle and I as well as Motive a lot. His need for universal OEM compatibility is too strong and there's already good competitors in the space so I think we're out of luck on this.",
     "url": "",
     "date": "2/19/2026, 3:28:44 PM",
-    "completed": false,
-    "pinned": false
-  },
-  {
-    "id": 1771533614780,
-    "opportunity": "National On Demand",
-    "category": "To do",
-    "information": "Create fleet-app login",
-    "url": "",
-    "date": "2/19/2026, 2:40:14 PM",
     "completed": false,
     "pinned": false
   },
@@ -150,86 +220,6 @@
     "pinned": false
   },
   {
-    "id": 1771365574391,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "PF: Prompt driver to do an inspection when a static assignment changes.",
-    "url": "",
-    "date": "2/17/2026, 3:59:34 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771365494437,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "PF for monthly inspections- assign monthly inspection to vehicles. Vehicles are statically paired to drivers. Drivers use app and get monthly reminded for their corresponding vehicles. Also triggers drivers to ask Don \"hey the app is asking me to inspection VEH.1234, but I stopped driving that 2 weeks ago.\"",
-    "url": "",
-    "date": "2/17/2026, 3:58:14 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771365084873,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "BUG: set org filter and select \"all fleet users\" on audit log. Never stops loading.",
-    "url": "",
-    "date": "2/17/2026, 3:51:24 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771364872743,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "PF: Specify values for when maintenance was last performed to the vehicle creation interface. Don is going to do a lot of one-off vehicle creations and current procedure requires him to go to create the vehicle THEN find it in the maintenance services and add those values.",
-    "url": "",
-    "date": "2/17/2026, 3:47:52 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771364567040,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "Add columns to the vehicle/asset availability report for OOS reason, who took it out of service and when. Don expressed he noticed a character limit on some fields, so increase that.",
-    "url": "",
-    "date": "2/17/2026, 5:50:46 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771364047075,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "Vehicle+Asset Availability report should have an audit trail of when status was changed and by who",
-    "url": "",
-    "date": "2/17/2026, 3:34:07 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771363923660,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "Audit log should include static assignment changes",
-    "url": "",
-    "date": "2/17/2026, 3:32:03 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771363867200,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "Can we differentiate connections via the app versus static assignments",
-    "url": "",
-    "date": "2/17/2026, 3:31:07 PM",
-    "completed": true,
-    "pinned": false
-  },
-  {
     "id": 1771363556140,
     "opportunity": "RNWBL",
     "category": "To do",
@@ -260,26 +250,6 @@
     "pinned": false
   },
   {
-    "id": 1771340654415,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "Submit PF for Don's questions and send to Jaimie",
-    "url": "",
-    "date": "2/17/2026, 9:04:28 AM",
-    "completed": true,
-    "pinned": false
-  },
-  {
-    "id": 1771340541114,
-    "opportunity": "National On Demand",
-    "category": "To do",
-    "information": "Review intake form+success criteria",
-    "url": "",
-    "date": "2/17/2026, 9:02:21 AM",
-    "completed": true,
-    "pinned": false
-  },
-  {
     "id": 1771339993870,
     "opportunity": "Delta Prime",
     "category": "To do",
@@ -288,16 +258,6 @@
     "date": "2/17/2026, 8:53:13 AM",
     "completed": false,
     "pinned": false
-  },
-  {
-    "id": 1771271116155,
-    "opportunity": "RNWBL",
-    "category": "To do",
-    "information": "Research Don's questions in 2/16 email",
-    "url": "",
-    "date": "2/16/2026, 1:45:16 PM",
-    "completed": true,
-    "pinned": true
   },
   {
     "id": 1771271089106,
@@ -380,16 +340,6 @@
     "pinned": false
   },
   {
-    "id": 1771002574710,
-    "opportunity": "Christenson Transport",
-    "category": "To do",
-    "information": "See if there's an API endpoint for travel groups\n\nNO THERE IS NOT",
-    "url": "",
-    "date": "2/17/2026, 10:57:59 AM",
-    "completed": true,
-    "pinned": false
-  },
-  {
     "id": 1770998538672,
     "opportunity": "Dixie",
     "category": "People",
@@ -437,16 +387,6 @@
     "url": "",
     "date": "2/12/2026, 5:01:11 PM",
     "completed": false,
-    "pinned": false
-  },
-  {
-    "id": 1770936972050,
-    "opportunity": "National On Demand",
-    "category": "To do",
-    "information": "Prep for that PTO demo.\n2/12: Asked Jeremy if I can take screenshots from Davey Tree. They use a lot of PTO.",
-    "url": "",
-    "date": "2/12/2026, 5:04:07 PM",
-    "completed": true,
     "pinned": false
   },
   {
@@ -593,9 +533,9 @@
     "id": 1770934290915,
     "opportunity": "National On Demand",
     "category": "Intel",
-    "information": "Driver pairing: \nGPS tracking for vehicles: Verizon\nGPS tracking for assets: Not in scope\nReefer monitoring: Not in scope\nDash cameras: None\nExternal vehicle cameras: Not in scope\nDVIRs: Penguin Data\nPreventative maintenance: \nFuel cards: Not in scope\nFuel efficiency and idling tracking: \nELD: N/A\nIntegrations and other: DQ files and Vehicle files in Penguin Data",
+    "information": "Driver pairing: \nGPS tracking for vehicles: Verizon\nGPS tracking for assets: Not in scope\nReefer monitoring: Not in scope\nDash cameras: None\nExternal vehicle cameras: Not in scope\nDVIRs: Penguin Data\nPreventative maintenance: \nFuel cards: WEX. Not in scope.\nFuel efficiency and idling tracking: \nELD: N/A\nIntegrations and other: DQ files and Vehicle files in Penguin Data",
     "url": "",
-    "date": "2/17/2026, 2:12:46 PM",
+    "date": "2/23/2026, 1:14:53 PM",
     "completed": false,
     "pinned": false
   },

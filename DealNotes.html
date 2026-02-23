@@ -18,7 +18,8 @@
         .cat-todo { border-color: #64748b; color: #64748b; }       
         .cat-recordings { border-color: #06b6d4; color: #06b6d4; } 
         .cat-outcome { border-color: #14b8a6; color: #14b8a6; }
-        .cat-agenda { border-color: #f97316; color: #f97316; } 
+        .cat-agenda { border-color: #f97316; color: #f97316; }
+        .cat-risk { border-color: #ec4899; color: #ec4899; } 
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen p-4 text-gray-900">
@@ -44,6 +45,7 @@
                         <label><input type="radio" name="cat" value="People" onchange="toggleFormFields()"> People</label>
                         <label><input type="radio" name="cat" value="Close Plan" onchange="toggleFormFields()"> Close</label>
                         <label><input type="radio" name="cat" value="To do" onchange="toggleFormFields()"> To do</label>
+                        <label><input type="radio" name="cat" value="Risk" onchange="toggleFormFields()"> Risk</label>
                         <label><input type="radio" name="cat" value="Recordings" onchange="toggleFormFields()"> Recordings</label>
                         <label><input type="radio" name="cat" value="Outcome" onchange="toggleFormFields()"> Outcome</label>
                         <label><input type="radio" name="cat" value="Agenda" onchange="toggleFormFields()"> Agenda</label>
@@ -90,6 +92,7 @@
                     <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Recordings" checked onchange="renderNotes()"> <span class="ml-1">Recordings</span></label>
                     <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Outcome" checked onchange="renderNotes()"> <span class="ml-1">Outcome</span></label>
                     <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Agenda" checked onchange="renderNotes()"> <span class="ml-1">Agenda</span></label>
+                    <label class="flex items-center text-[10px]"><input type="checkbox" class="cat-filter" value="Risk" checked onchange="renderNotes()"> <span class="ml-1">Risk</span></label>
                 </div>
             </div>
             
@@ -297,14 +300,12 @@
             const filterOpp = document.getElementById('filterOpp').value.toLowerCase();
             const list = document.getElementById('notesList');
             const selectedCats = Array.from(document.querySelectorAll('.cat-filter:checked')).map(cb => cb.value);
+            const normalizeCategory = (cat) => (cat === 'Discovery' || cat === 'Tech') ? 'Intel' : cat;
             
             let filtered = notes.filter(n => {
                 const matchesOpp = n.opportunity.toLowerCase().includes(filterOpp);
                 // Treat "Discovery" and "Tech" as "Intel" for backward compatibility
-                let effectiveCat = n.category;
-                if (n.category === 'Discovery' || n.category === 'Tech') {
-                    effectiveCat = 'Intel';
-                }
+                const effectiveCat = normalizeCategory(n.category);
                 const matchesCat = selectedCats.includes(effectiveCat);
                 return matchesOpp && matchesCat;
             });
@@ -321,14 +322,25 @@
             const catClasses = {
                 'Intel': 'cat-intel', 'Discovery': 'cat-intel', 'Tech': 'cat-intel', 'Trial Logistics': 'cat-trial', 'Demo': 'cat-demo', 
                 'People': 'cat-people', 'Close Plan': 'cat-close', 'To do': 'cat-todo', 
-                'Recordings': 'cat-recordings', 'Outcome': 'cat-outcome', 'Agenda': 'cat-agenda'
+                'Recordings': 'cat-recordings', 'Outcome': 'cat-outcome', 'Agenda': 'cat-agenda',
+                'Risk': 'cat-risk'
             };
 
             function renderOppBlock(opp) {
                 const oppNotes = grouped[opp];
                 const isCollapsed = collapsedOpps.includes(opp);
                 const isInactive = inactiveOpps.includes(opp);
-                oppNotes.sort((a, b) => (a.pinned === b.pinned) ? b.id - a.id : (a.pinned ? -1 : 1));
+                
+                const notesByCategory = oppNotes.reduce((acc, note) => {
+                    const cat = normalizeCategory(note.category);
+                    if (!acc[cat]) acc[cat] = [];
+                    acc[cat].push(note);
+                    return acc;
+                }, {});
+                const sortedCategories = Object.keys(notesByCategory).sort((a, b) =>
+                    a.localeCompare(b, undefined, { sensitivity: 'base' })
+                );
+
                 const oppAttr = opp.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
                 return `
                     <div class="opp-block bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm" data-opp="${oppAttr}">
@@ -340,10 +352,24 @@
                             </h2>
                             <button type="button" onclick="toggleOppActive(this.closest('.opp-block').dataset.opp, event)" class="text-[10px] px-2 py-1 rounded border ${isInactive ? 'bg-green-100 border-green-400 text-green-800' : 'bg-gray-100 border-gray-300 text-gray-600 hover:bg-gray-200'}">${isInactive ? 'Mark active' : 'Mark inactive'}</button>
                         </div>
-                        <div class="${isCollapsed ? 'hidden' : 'p-3'} masonry-container">
-                            ${oppNotes.map(n => {
+                        <div class="${isCollapsed ? 'hidden' : 'p-3'} space-y-4">
+                            ${sortedCategories.map(cat => {
+                                const catNotes = notesByCategory[cat];
+                                catNotes.sort((a, b) => (a.pinned === b.pinned) ? b.id - a.id : (a.pinned ? -1 : 1));
+                                const headerClass = catClasses[cat] || 'text-gray-600';
+                                return `
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="text-[10px] font-bold uppercase tracking-widest border-l-4 pl-2 ${headerClass}">
+                                                ${cat}
+                                            </div>
+                                            <div class="text-[10px] text-gray-400 font-mono">${catNotes.length}</div>
+                                        </div>
+                                        <div class="masonry-container">
+                                            ${catNotes.map(n => {
                                 const isEditing = editingId === n.id;
-                                const cCls = catClasses[n.category] || 'border-gray-400';
+                                const effectiveCat = normalizeCategory(n.category);
+                                const cCls = catClasses[effectiveCat] || 'border-gray-400';
                                 const bg = n.completed ? 'bg-green-50' : (n.pinned ? 'bg-yellow-50/50' : 'bg-white');
                                 const textStyle = n.completed ? 'line-through text-gray-400 opacity-60' : '';
                                 
@@ -371,7 +397,7 @@
                                                 </div>
                                                 <span class="text-[8px] font-mono text-gray-400">${n.date}</span>
                                             </div>
-                                            <div class="text-[9px] uppercase font-bold mt-1 mb-1 ml-5 ${cCls.replace('border-', 'text-')}">${(n.category === 'Discovery' || n.category === 'Tech') ? 'Intel' : n.category}</div>
+                                        <div class="text-[9px] uppercase font-bold mt-1 mb-1 ml-5 ${cCls.replace('border-', 'text-')}">${effectiveCat}</div>
                                             <div class="ml-5 text-xs leading-snug ${textStyle}">
                                                 ${n.category === 'Recordings' ? `<a href="${n.url}" target="_blank" class="text-blue-500 hover:underline" onclick="event.stopPropagation()">🔗 ${n.information}</a>` : n.information}
                                             </div>
@@ -380,6 +406,10 @@
                                             </div>
                                         </div>`;
                                 }
+                            }).join('')}
+                                        </div>
+                                    </div>
+                                `;
                             }).join('')}
                         </div>
                     </div>`;
